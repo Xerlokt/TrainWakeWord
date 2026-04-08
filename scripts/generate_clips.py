@@ -12,7 +12,7 @@ import requests
 # Carrega .env se existir
 try:
     from dotenv import load_dotenv
-    load_dotenv(Path(__file__).parent / ".env")
+    load_dotenv(Path(__file__).parent.parent / ".env")
 except ImportError:
     pass
 
@@ -200,7 +200,7 @@ def generate_google_clips(
 
 async def main(word: str, display: str):
     phrases = build_phrases(display)
-    clips_dir = Path("clips") / word
+    clips_dir = Path("data/clips") / word
     clips_dir.mkdir(parents=True, exist_ok=True)
     for f in clips_dir.glob("*.wav"):
         f.unlink()

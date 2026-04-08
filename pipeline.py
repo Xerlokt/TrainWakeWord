@@ -71,7 +71,7 @@ def check_artifact(path: Path, description: str):
 # ─── Etapas ──────────────────────────────────────────────────────────────────
 
 def step_clips(word: str, display: str, skip: bool) -> float:
-    clips_dir = Path("clips") / word
+    clips_dir = Path("data/clips") / word
     if skip:
         count = len(list(clips_dir.glob("*.wav"))) if clips_dir.exists() else 0
         print(f"\n[SKIP] Geracao de clips - usando {count} clips existentes em {clips_dir}")
@@ -79,7 +79,7 @@ def step_clips(word: str, display: str, skip: bool) -> float:
             print("[AVISO] Nenhum clip encontrado! O treino pode falhar.")
         return 0.0
     elapsed = run_step(
-        [sys.executable, "generate_clips.py", "--word", word, "--display", display],
+        [sys.executable, "scripts/generate_clips.py", "--word", word, "--display", display],
         "Etapa 1/3 — Geração de clips (Edge TTS + Google TTS)"
     )
     count = len(list(clips_dir.glob("*.wav")))
@@ -97,7 +97,7 @@ def step_train(word: str, display: str, skip: bool) -> float:
         check_artifact(onnx_path, f"Execute sem --skip-train para gerar o modelo.")
         return 0.0
     elapsed = run_step(
-        [sys.executable, "train_wakeword_local.py", "--word", word, "--display", display],
+        [sys.executable, "scripts/train_wakeword_local.py", "--word", word, "--display", display],
         "Etapa 2/3 — Treino do modelo"
     )
     check_artifact(onnx_path, f"O treino não gerou {onnx_path}")
@@ -112,7 +112,7 @@ def step_convert(word: str, skip: bool) -> float:
         return 0.0
     check_artifact(onnx_path, f"Precisa do {word}.onnx para converter. Rode sem --skip-train.")
     elapsed = run_step(
-        [sys.executable, "convert_to_tflite.py", "--word", word],
+        [sys.executable, "scripts/convert_to_tflite.py", "--word", word],
         "Etapa 3/3 - Conversao ONNX -> TFLite"
     )
     check_artifact(tflite_path, f"A conversão não gerou {tflite_path}")
@@ -155,8 +155,8 @@ def main():
         print(f"    convert: {t_convert/60:.1f} min")
 
     print(f"\n  Próximos passos:")
-    print(f"    Testar ONNX:   python test_wakeword.py --word {args.word}")
-    print(f"    Testar TFLite: python test_tflite.py --word {args.word}")
+    print(f"    Testar ONNX:   python scripts/test_wakeword.py --word {args.word}")
+    print(f"    Testar TFLite: python scripts/test_tflite.py --word {args.word}")
     if tflite_path.exists():
         print(f"    Deploy HAOS:   copiar {tflite_path} -> /share/openwakeword/")
 

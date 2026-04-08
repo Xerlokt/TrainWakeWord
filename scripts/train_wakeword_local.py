@@ -120,7 +120,7 @@ def convert_folder_to_16k(folder: Path):
 
 def create_positive_sets(work_dir: Path, model_name: str):
     step("Preparando amostras positivas")
-    clips_dir = work_dir / "clips" / model_name
+    clips_dir = work_dir / "data" / "clips" / model_name
 
     model_dir   = work_dir / "my_custom_model" / model_name
     pos_train   = model_dir / "positive_train"
@@ -148,7 +148,7 @@ def create_positive_sets(work_dir: Path, model_name: str):
 
 def create_background(work_dir: Path) -> Path:
     step("Gerando ruído de fundo")
-    bg_dir = work_dir / "background_clips"
+    bg_dir = work_dir / "data" / "background"
     bg_dir.mkdir(exist_ok=True)
     for f in bg_dir.glob("*.wav"):
         f.unlink()
@@ -240,7 +240,7 @@ def download_features():
 
 def generate_rirs() -> bool:
     step("Gerando Room Impulse Responses sintéticas")
-    rirs_dir = Path("./mit_rirs")
+    rirs_dir = Path("./data/rirs")
     if rirs_dir.exists() and any(rirs_dir.glob("*.wav")):
         print(f"  [OK] RIRs já existem ({len(list(rirs_dir.glob('*.wav')))} arquivos)")
         return True
@@ -294,8 +294,8 @@ def create_yaml(model_name: str, target_phrase: str, has_rirs: bool = True):
     cfg["target_phrase"]                  = [target_phrase]
     cfg["model_name"]                     = model_name
     cfg["output_dir"]                     = "./my_custom_model"
-    cfg["background_paths"]               = ["./background_clips"]
-    cfg["rir_paths"]                      = ["./mit_rirs"] if has_rirs else []
+    cfg["background_paths"]               = ["./data/background"]
+    cfg["rir_paths"]                      = ["./data/rirs"] if has_rirs else []
     cfg["false_positive_validation_data_path"] = "validation_set_features.npy"
     cfg["feature_data_files"]             = {
         "ACAV100M_sample": "openwakeword_features_ACAV100M_2000_hrs_16bit.npy"
