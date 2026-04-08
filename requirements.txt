@@ -1,0 +1,26 @@
+# Deep learning
+torch>=2.5.0
+torchaudio>=2.5.0
+tensorflow>=2.21.0
+
+# ONNX / TFLite
+onnx>=1.20.0
+onnxruntime>=1.23.0
+onnx2tf>=1.28.0
+
+# Wake word
+openwakeword>=0.6.0
+
+# Audio
+librosa>=0.10.0
+soundfile
+PyAudio
+
+# Utilitários
+numpy>=1.26.0
+scipy>=1.15.0
+pandas>=2.0.0
+tqdm
+matplotlib
+pyyaml
+requests

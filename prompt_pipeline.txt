@@ -1,0 +1,86 @@
+> vamos planejar primeiro antes de aplicar, eu to pensando em colocar novas vontes de tts alem do edge que tem, tava
+pensando em consumir a api do google tts para gerar mais wavs e eu quero que essa pipeline funcione tudo sozinho na
+parte de gerar os wav -> treinar -> gerar o onnx e o tflite, e quero que no começo eu possa escolher qual é a palavra q
+ eu quero treinar por exemplo agora tá aurora mas depois vou querer army, oq teria que mudar?
+
+● Explore(Explore project structure)
+  ⎿  Done (32 tool uses · 52.6k tokens · 1m 44s)
+  (ctrl+o to expand)
+
+● Agora tenho um mapa completo do projeto. Aqui está o plano:
+
+  ---
+  O que precisa mudar
+
+  1. Wake word configurável
+
+  Hoje "aurora"/"Auróra" está hardcoded em 5 lugares diferentes:
+
+  ┌───────────────────────────────────┬────────────────────────────────────────────────────────────────────┐
+  │              Arquivo              │                             O que muda                             │
+  ├───────────────────────────────────┼────────────────────────────────────────────────────────────────────┤
+  │ generate_clips.py:7               │ PHRASES vira dinâmico                                              │
+  ├───────────────────────────────────┼────────────────────────────────────────────────────────────────────┤
+  │ train_wakeword_local.py:319-320   │ model_name e target_phrase viram dinâmico                          │
+  ├───────────────────────────────────┼────────────────────────────────────────────────────────────────────┤
+  │ train_wakeword_local.py:295       │ custom_negative_phrases vira dinâmico (gerado a partir da palavra) │
+  ├───────────────────────────────────┼────────────────────────────────────────────────────────────────────┤
+  │ convert_to_tflite.py              │ ONNX_PATH e TFLITE_OUT viram dinâmicos                             │
+  ├───────────────────────────────────┼────────────────────────────────────────────────────────────────────┤
+  │ test_wakeword.py / test_tflite.py │ MODEL_PATH vira dinâmico                                           │
+  └───────────────────────────────────┴────────────────────────────────────────────────────────────────────┘
+
+  Solução: Criar um pipeline.py master que recebe a palavra no início (prompt interativo ou --word army) e passa como
+  parâmetro para todos os outros scripts.
+
+  ---
+  2. Google TTS além do Edge TTS
+
+  O generate_clips.py hoje gera 162 clips (3 frases × 3 vozes × 6 rates × 3 pitches). O plano é adicionar Google TTS
+  como segundo provedor:
+
+  - Google tem vozes PT-BR: pt-BR-Standard-A/B/C, pt-BR-Wavenet-A/B/C (mais naturais), pt-BR-Neural2-A/B/C (as melhores)
+  - Mesma lógica de variações de rate/pitch, mas via API Google
+  - Os clips do Google vão para a mesma pasta clips/ (numeração continua do Edge)
+  - Requer: chave de API do Google Cloud (GOOGLE_APPLICATION_CREDENTIALS ou API key)
+
+  ---
+  3. Pipeline totalmente automatizado
+
+  Hoje você roda scripts separados. A ideia é:
+
+  python pipeline.py --word army --display "Army"
+
+  Que executa em sequência:
+  1. Gera clips → Edge TTS + Google TTS → clips/
+  2. Treina → train_wakeword_local.py → my_custom_model/army/
+  3. Exporta ONNX → já sai do treino → my_custom_model/army.onnx
+  4. Converte TFLite → convert_to_tflite.py → my_custom_model/army.tflite
+
+  ---
+  Estrutura de arquivos final
+
+  Train_wakeWord/
+  ├── pipeline.py              ← NOVO: orquestrador completo
+  ├── generate_clips.py        ← MODIFICAR: aceita palavra + adiciona Google TTS
+  ├── train_wakeword_local.py  ← MODIFICAR: aceita palavra como parâmetro
+  ├── convert_to_tflite.py     ← MODIFICAR: aceita palavra como parâmetro
+  ├── test_wakeword.py         ← MODIFICAR: aceita palavra como parâmetro
+  ├── test_tflite.py           ← MODIFICAR: aceita palavra como parâmetro
+  └── clips/                   ← clips gerados para a palavra atual
+
+  ---
+  Pontos de atenção antes de implementar
+
+  1. Credenciais Google TTS — você já tem uma conta Google Cloud com Text-to-Speech API habilitada? Vai precisar de uma
+  service account key (arquivo .json) ou API key.
+  2. "army" vs "Auróra" — para "army" você vai usar qual forma escrita nas frases? "Army", "Armi", "Ármi"? O TTS precisa
+   saber como pronunciar corretamente em PT-BR (ou vai ser em inglês mesmo?).
+  3. custom_negative_phrases — hoje para "aurora" são ["aurora", "aura", "laura", "flora", "hora"]. Para "army"
+  precisaria de palavras parecidas (ex: ["army", "armi", "harmonia", "karma"]). Isso pode ser configurado por palavra ou
+   gerado automaticamente?
+  4. Clips anteriores — ao mudar de palavra, quer limpar a pasta clips/ automaticamente ou manter separado por palavra
+  (ex: clips/aurora/, clips/army/)?
+
+  ---
+  Me confirma esses pontos e posso começar a implementar.

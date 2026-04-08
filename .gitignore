@@ -1,0 +1,36 @@
+# Secrets
+.env
+
+# Arquivos de features pesados (baixar separado)
+*.npy
+
+# Modelos treinados (gerados pelo pipeline)
+*.onnx
+*.tflite
+
+# Dados de áudio (gerados/baixados pelo pipeline)
+clips/
+background_clips/
+mit_rirs/
+piper-sample-generator/
+
+# Modelo customizado gerado
+my_custom_model/
+
+# Biblioteca openwakeword local (instalar via pip)
+openwakeword/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Claude / planeamento
+.claude/
+.planning/
