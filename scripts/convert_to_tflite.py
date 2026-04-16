@@ -84,8 +84,8 @@ sess  = ort.InferenceSession(ONNX_PATH, providers=["CPUExecutionProvider"])
 onnx_out = sess.run(None, {sess.get_inputs()[0].name: dummy})[0]
 keras_out = model.predict(dummy, verbose=0)
 
-diff = abs(float(onnx_out) - float(keras_out))
-print(f"  ONNX={float(onnx_out):.6f}  Keras={float(keras_out):.6f}  diff={diff:.6f}")
+diff = abs(float(onnx_out.flatten()[0]) - float(keras_out.flatten()[0]))
+print(f"  ONNX={float(onnx_out.flatten()[0]):.6f}  Keras={float(keras_out.flatten()[0]):.6f}  diff={diff:.6f}")
 assert diff < 0.01, f"Diferença muito grande: {diff} — pesos incorretos"
 print("  Verificação OK")
 
